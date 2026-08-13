@@ -1,15 +1,15 @@
 # Report — Course Completion Predictor
 
 **Name:** Abhirup Ghosh
-**Dates worked:** 11/08/2026 – 12/08/2026
-**Total hours:** ~4 hours
+**Dates worked:** 11/08/2026 – 13/08/2026
+**Total hours:** ~5 hours
 **Video walkthrough:**
 
-## 1. Objective
+## 1. Summary — read this if you read nothing else
 
-The objective of this project is to predict whether a learner will complete a 12-week online skills program using information available by the end of week 3. During the first two working sessions, I explored the dataset, measured the completion rate, identified missing values, and cleaned the data so that it is suitable for machine learning. The most important finding so far is that several columns contain information that becomes available only after the course has ended, so they must be excluded to avoid data leakage.
+I built the initial data preparation pipeline and trained the first baseline machine learning model for predicting course completion. The workflow now includes data cleaning, duplicate removal, categorical normalization, feature engineering from signup dates, and a preprocessing pipeline for handling missing values and categorical encoding. A Logistic Regression model was trained on a train/validation split and used as the first baseline classifier. The most useful lesson so far is that careful preprocessing is essential because inconsistent categories and missing-value formats can prevent a model from training correctly.
 
-## 2. The Data
+## 2. The data
 
 ### What I found when I explored it
 
@@ -51,12 +51,37 @@ After reading the data dictionary, I identified several columns that should not 
 
 The assignment specifies that predictions must be made at the **end of week 3**, so `certificate_issued` and `final_score` contain future information. Using them would cause **data leakage** and lead to unrealistically optimistic model performance.
 
+## 3. What I did
+
+### Baseline
+
+A majority-class baseline has been identified, but model comparison has not been completed yet.
+
+* Majority-class baseline accuracy: **~63.1%**
+
+### How I split the data
+
+I used an **80/20 train-validation split**, where 80% of the data was used for training and 20% was reserved for validation. The validation set was kept separate so that model performance could be measured on unseen data rather than on the same data used for training.
+
+### Features
+
+The current feature set includes demographic information, engagement metrics from the first three weeks, payment information, referral source, device type, mentor assignment, and the engineered features `signup_month` and `signup_dayofweek`.
+
+### Models I tried
+
+| Model                   | Accuracy | Precision | Recall | F1 | Notes                                             |
+| ----------------------- | -------: | --------: | -----: | -: | ------------------------------------------------- |
+| Majority-class baseline |   ~63.1% |         – |      – |  – | no model                                          |
+| Logistic Regression     |  Trained |         – |      – |  – | first baseline model using preprocessing pipeline |
+
+The Logistic Regression model has been trained successfully, but the evaluation metrics will be documented after the validation results are finalized.
+
 ## 6. Honesty section
 
 ### Things I did not understand
 
-I understand the concept of data leakage and why future information must be removed, but I have not yet measured how much it changes model performance in practice. I was also unsure how aggressively date values should be normalized when multiple formats are present.
+I understand the overall preprocessing workflow, but I still want a deeper understanding of how scikit-learn pipelines pass data between transformers and the classifier internally.
 
 ### Things I got wrong along the way
 
-I initially thought `certificate_issued` could be treated like an ordinary feature. After reading the data dictionary carefully, I realized that it is populated after the course ends and therefore must be excluded from the model. I also initially treated similar signup records as duplicates before realizing that only **exact duplicate rows** should be removed at this stage.
+I initially thought the preprocessing pipeline was correct, but model training failed because some categorical columns contained `pd.NA` values. After debugging, I realized that scikit-learn expects missing values as `np.nan`, so I replaced the values and retrained the model successfully.
